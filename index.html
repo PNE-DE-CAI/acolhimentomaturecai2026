@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa dos Estudantes · Mentalidades Matemáticas</title>
+    <style>
+        :root {
+            --azul-profundo: #0a2f6c;
+            --vermelho-destaque: #d32f2f;
+            --preto-texto: #212121;
+            --cinza-fundo: #f4f7fc;
+            --branco-card: #ffffff;
+            --cinza-borda: #e0e4e9;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--cinza-fundo);
+            color: var(--preto-texto);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        header {
+            background-color: var(--azul-profundo);
+            color: white;
+            padding: 1.5rem 0;
+            border-bottom: 4px solid var(--vermelho-destaque);
+            text-align: center;
+        }
+
+        .logo { margin-bottom: 10px; }
+        .logo img { height: 50px; width: auto; }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tab-bar {
+            background: white;
+            border-bottom: 2px solid var(--cinza-borda);
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0.5rem 0;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button.active {
+            color: var(--azul-profundo);
+            border-bottom: 3px solid var(--vermelho-destaque);
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid var(--cinza-borda);
+            margin-top: 1rem;
+        }
+
+        h2 {
+            color: var(--azul-profundo);
+            border-left: 6px solid var(--vermelho-destaque);
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .grid-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--azul-profundo);
+            background: #eef3fb;
+            padding: 5px 15px;
+            border-radius: 8px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            background: #fdf5e6;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px dashed #ccc;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #fff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid transparent;
+            font-size: 3rem;
+            user-select: none;
+        }
+
+        .cell:hover { transform: scale(1.05); background: #f0f4fa; }
+        
+        .cell.error {
+            border-color: var(--vermelho-destaque);
+            background-color: #fff1f0;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% {transform: translateX(0);}
+            25% {transform: translateX(-5px);}
+            75% {transform: translateX(5px);}
+        }
+
+        .status-badge {
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .info-box {
+            background: #eef3fb;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        footer {
+            background: var(--preto-texto);
+            color: #ccc;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .m1 { color: #a349a4; }
+        .m2 { color: #22b14c; }
+        .m3 { color: #ff7f27; }
+        .m4 { color: #3f48cc; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <img src="https://i.ibb.co/0p01LzxB/logo3de.jpg" alt="logo SEDUC">
+    </div>
+    <h1>Mentalidades Matemáticas · 2026</h1>
+    <p>Desafio: Mapa dos estudantes</p>
+</header>
+
+<div class="tab-bar">
+    <button class="tab-button active">DESAFIO DO MÊS</button>
+    <button class="tab-button" onclick="resetGame()">REINICIAR MAPA</button>
+</div>
+
+<main class="container">
+    <div class="card">
+        <h2>⸻ Mapa dos estudantes</h2>
+        
+        <div class="info-box">
+            <strong>REGRA DE OURO:</strong> Nenhum estudantes pode morar ao lado (nem na diagonal!) de outro igual.<br>
+            <em>Dica: Clique nos quadrados para trocar os estudantes. Tente ser o mais rápido possível!</em>
+        </div>
+
+        <div class="grid-container">
+            <div class="timer" id="timerDisplay">Tempo: 00:00</div>
+            <div id="status" class="status-badge" style="background: #e0e4e9; color: #555;">Mapa em construção...</div>
+            
+            <div class="grid" id="monsterGrid"></div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p>Secretaria da Educação do Estado de São Paulo · SUPED</p>
+    <p>URE - CAIEIRAS</p>
+</footer>
+
+<script>
+    const monsters = [
+        { icon: "", class: "" },
+        { icon: "👨🏽‍🎓", class: "m1" }, 
+        { icon: "👩‍💼", class: "m2" }, 
+        { icon: "👨‍🎓", class: "m3" }, 
+        { icon: "🙋‍♂️", class: "m4" }
+    ];
+
+    const gridElement = document.getElementById('monsterGrid');
+    const statusElement = document.getElementById('status');
+    const timerDisplay = document.getElementById('timerDisplay');
+    
+    let cells = [];
+    const rows = 3;
+    const cols = 4;
+    
+    let seconds = 0;
+    let timerInterval = null;
+    let gameStarted = false;
+    let gameFinished = false;
+
+    function startTimer() {
+        if (!timerInterval) {
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const secs = (seconds % 60).toString().padStart(2, '0');
+                timerDisplay.innerText = `Tempo: ${mins}:${secs}`;
+            }, 1000);
+        }
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    function createGrid() {
+        gridElement.innerHTML = '';
+        cells = [];
+        for (let i = 0; i < 12; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.monster = 0;
+            
+            cell.onclick = () => {
+                if (gameFinished) return;
+                if (!gameStarted) {
+                    gameStarted = true;
+                    startTimer();
+                }
+                
+                let current = parseInt(cell.dataset.monster);
+                let next = (current + 1) % monsters.length;
+                cell.dataset.monster = next;
+                cell.innerText = monsters[next].icon;
+                cell.className = `cell ${monsters[next].class}`;
+                checkRules();
+            };
+
+            gridElement.appendChild(cell);
+            cells.push(cell);
+        }
+    }
+
+    function checkRules() {
+        let hasConflict = false;
+        let isFull = true;
+
+        cells.forEach(c => c.classList.remove('error'));
+
+        for (let i = 0; i < cells.length; i++) {
+            const m1 = cells[i].dataset.monster;
+            if (m1 == 0) { isFull = false; continue; }
+
+            const r1 = Math.floor(i / cols);
+            const c1 = i % cols;
+
+            for (let j = i + 1; j < cells.length; j++) {
+                const m2 = cells[j].dataset.monster;
+                if (m2 == 0 || m1 !== m2) continue;
+
+                const r2 = Math.floor(j / cols);
+                const c2 = j % cols;
+
+                const distR = Math.abs(r1 - r2);
+                const distC = Math.abs(c1 - c2);
+
+                if (distR <= 1 && distC <= 1) {
+                    cells[i].classList.add('error');
+                    cells[j].classList.add('error');
+                    hasConflict = true;
+                }
+            }
+        }
+
+        if (hasConflict) {
+            statusElement.innerText = "⚠️ Há vizinhos iguais!";
+            statusElement.style.background = "var(--vermelho-destaque)";
+            statusElement.style.color = "white";
+        } else if (isFull) {
+            statusElement.innerText = "🎉 Parabéns! Mapa organizado!";
+            statusElement.style.background = "#22b14c";
+            statusElement.style.color = "white";
+            stopTimer();
+            gameFinished = true;
+        } else {
+            statusElement.innerText = "Mapa em construção...";
+            statusElement.style.background = "#e0e4e9";
+            statusElement.style.color = "#555";
+        }
+    }
+
+    function resetGame() {
+        stopTimer();
+        seconds = 0;
+        gameStarted = false;
+        gameFinished = false;
+        timerDisplay.innerText = "Tempo: 00:00";
+        statusElement.innerText = "Mapa em construção...";
+        statusElement.style.background = "#e0e4e9";
+        statusElement.style.color = "#555";
+        createGrid();
+    }
+
+    createGrid();
+</script>
+
+</body>
+</html>
